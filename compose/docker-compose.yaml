@@ -43,8 +43,6 @@ services:
 
   online-shop-api:
     image: bogdandanielioan/devops-online-shop-api:1.1
-    ports:
-      - "8106:8080"
     environment:
       ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=online_shop_db;user=root;password=root"
       Seed__Enabled: "true"
@@ -90,6 +88,7 @@ services:
       - one-model-api
       - job-queue-api
       - car-source-api
+      - online-shop-api
     restart: unless-stopped
 
 volumes:
