@@ -35,8 +35,6 @@ services:
 
   job-queue-api:
     image: bogdandanielioan/devops-job-queue-api:1.1
-    ports:
-      - "8107:8080"
     restart: unless-stopped
 
   car-source-api:
@@ -92,6 +90,7 @@ services:
     depends_on:
       - cars-users-api
       - one-model-api
+      - job-queue-api
     restart: unless-stopped
 
 volumes:
