@@ -1,0 +1,92 @@
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  one-model-api:
+    image: bogdandanielioan/devops-one-model-api:1.1
+    ports:
+      - "8102:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=cars_asp_db;user=root;password=root;TreatTinyAsBoolean=true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cars-users-api:
+    image: bogdandanielioan/devops-cars-users-api:1.1
+    ports:
+      - "8103:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=one_to_many_db;user=root;password=root;TreatTinyAsBoolean=true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  job-queue-api:
+    image: bogdandanielioan/devops-job-queue-api:1.1
+    ports:
+      - "8107:8080"
+    restart: unless-stopped
+
+  car-source-api:
+    image: bogdandanielioan/devops-car-source-api:1.1
+    ports:
+      - "8101:8080"
+    restart: unless-stopped
+
+  online-shop-api:
+    image: bogdandanielioan/devops-online-shop-api:1.1
+    ports:
+      - "8106:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=online_shop_db;user=root;password=root"
+      Seed__Enabled: "true"
+      Jwt__Secret: "c2NoaW1iYS1tYS1pbi1wcm9kLWFjZXN0YS1lLXVuLXNlY3JldC1sdW5nLXBlbnRydS1qd3Q="
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  online-school-api:
+    image: bogdandanielioan/devops-online-school-api:1.2
+    ports:
+      - "8110:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=online_school_db;user=root;password=root"
+      Seed__Enabled: "true"
+      Jwt__Secret: "c2NoaW1iYS1tYS1pbi1wcm9kLWFjZXN0YS1lLXVuLXNlY3JldC1sdW5nLXBlbnRydS1qd3Q="
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notecloud-api:
+    image: bogdandanielioan/devops-notecloud-api:1.1
+    ports:
+      - "8109:8080"
+    environment:
+      ConnectionStrings__Default: "server=mysql;port=3306;database=notecloud_db;user=root;password=root"
+      Seed__Enabled: "true"
+      Jwt__Key: "schimba-ma-in-productie-cheie-de-minim-32-caractere"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
