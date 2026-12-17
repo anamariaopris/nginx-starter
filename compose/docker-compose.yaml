@@ -28,8 +28,6 @@ services:
 
   cars-users-api:
     image: bogdandanielioan/devops-cars-users-api:1.1
-    ports:
-      - "8103:8080"
     environment:
       ConnectionStrings__DefaultConnection: "server=mysql;port=3306;database=one_to_many_db;user=root;password=root;TreatTinyAsBoolean=true"
     depends_on:
@@ -86,6 +84,15 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.28-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+    depends_on:
+      - cars-users-api
     restart: unless-stopped
 
 volumes:
