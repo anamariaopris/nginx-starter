@@ -39,8 +39,6 @@ services:
 
   car-source-api:
     image: bogdandanielioan/devops-car-source-api:1.1
-    ports:
-      - "8101:8080"
     restart: unless-stopped
 
   online-shop-api:
@@ -91,6 +89,7 @@ services:
       - cars-users-api
       - one-model-api
       - job-queue-api
+      - car-source-api
     restart: unless-stopped
 
 volumes:
